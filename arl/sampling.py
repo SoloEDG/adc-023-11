@@ -4,9 +4,10 @@ from .environment import Process
 from .fragments import Fragment, Transition
 
 class Actor:
-    def __init__(self, actor, seed=23):
+    def __init__(self, actor, seed=23, horizon=13, termination_prob=0.035):
         self.actor = actor
-        self.env = Process(seed + actor)
+        self.env = Process(seed + actor, horizon=horizon,
+                            termination_prob=termination_prob)
         self.rng = random.Random(seed + 1000 + actor)
         self.observation = self.env.reset()
         self.hidden = 0.0

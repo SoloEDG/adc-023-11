@@ -2,9 +2,12 @@
 import random
 
 class Process:
-    def __init__(self, seed, horizon=13):
+    def __init__(self, seed, horizon=13, termination_prob=0.035):
+        if not 0.0 <= termination_prob <= 1.0:
+            raise ValueError('invalid termination probability')
         self.rng = random.Random(seed)
         self.horizon = horizon
+        self.termination_prob = termination_prob
         self.clock = 0
         self.state = self.rng.choice((-1, 1))
 
@@ -21,6 +24,6 @@ class Process:
         if self.rng.random() < 0.18:
             self.state *= -1
         self.clock += 1
-        terminal = self.rng.random() < 0.035
+        terminal = self.rng.random() < self.termination_prob
         truncated = self.clock == self.horizon and not terminal
         return self.observe(), reward, terminal, truncated

@@ -1,0 +1,908 @@
+{
+  "title": "adc-023 long full-trajectory memory optimization verification",
+  "spec": {
+    "seed": 31,
+    "episodes": 64,
+    "lengths": [
+      256,
+      4096
+    ],
+    "lag_max": 8,
+    "lr": 0.01,
+    "beta": 0.9,
+    "gamma": 0.97,
+    "chunk_size": 256,
+    "fd_epsilon": 1e-06,
+    "timing_rounds": 5,
+    "target_tol": 1e-10,
+    "gradient_tol": 1e-08,
+    "param_tol": 1e-08
+  },
+  "environment": {
+    "python": "3.11.2",
+    "platform": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-glibc2.36",
+    "machine": "aarch64",
+    "cpu_count": 10,
+    "stdlib_only": true
+  },
+  "memory_methodology": {
+    "input_peak_bytes": "tracemalloc peak in a fresh subprocess while constructing the 64 episodes (lag chain built untraced first); deep_retained_bytes is a recursive sizeof cross-check",
+    "output_bytes": "recursive retained size of the caller-facing BatchReport plus tracemalloc current after the update returns",
+    "staging_peak_bytes": "tracemalloc peak inside one update window in a fresh subprocess, inputs prebuilt and excluded; the window includes every chunk replay/recompute allocation; identical instrumentation for stream/direct/stock",
+    "rss_maxrss_kb": "process high-water RSS from getrusage, supplemental only (includes interpreter and allocator arenas)",
+    "gate_metric": "staging_peak_bytes stream vs direct"
+  },
+  "loads": {
+    "256": {
+      "meta": {
+        "seed": 31,
+        "episodes": 64,
+        "length": 256,
+        "lag_max": 8,
+        "lag_counts": {
+          "0": 8,
+          "1": 7,
+          "2": 7,
+          "3": 7,
+          "4": 7,
+          "5": 7,
+          "6": 7,
+          "7": 7,
+          "8": 7
+        },
+        "ending_counts": {
+          "terminated": 32,
+          "truncated": 32
+        },
+        "current_version": 8,
+        "total_steps": 16384,
+        "lags": [
+          5,
+          6,
+          4,
+          5,
+          0,
+          5,
+          7,
+          7,
+          6,
+          2,
+          2,
+          4,
+          1,
+          8,
+          4,
+          0,
+          3,
+          4,
+          2,
+          1,
+          0,
+          2,
+          1,
+          4,
+          0,
+          1,
+          2,
+          3,
+          1,
+          4,
+          8,
+          0,
+          8,
+          4,
+          1,
+          7,
+          7,
+          5,
+          0,
+          5,
+          8,
+          1,
+          8,
+          3,
+          6,
+          3,
+          7,
+          0,
+          3,
+          6,
+          8,
+          6,
+          7,
+          7,
+          3,
+          8,
+          2,
+          2,
+          5,
+          6,
+          0,
+          5,
+          6,
+          3
+        ],
+        "endings": [
+          "truncated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "truncated"
+        ]
+      },
+      "numeric": {
+        "target_exhaustive": {
+          "target_max_abs_err": 0.0,
+          "advantage_max_abs_err": 0.0,
+          "exhaustive_episodes_checked": 6
+        },
+        "spot_check": {
+          "positions_per_episode": [
+            0,
+            37,
+            128,
+            255
+          ],
+          "checks": 256,
+          "target_max_abs_err": 0.0,
+          "advantage_max_abs_err": 0.0,
+          "behavior_prob_max_abs_err": 0.0,
+          "target_logp_max_abs_err": 0.0,
+          "samples": [
+            {
+              "episode": 0,
+              "position": 0,
+              "version": 3,
+              "terminated": false,
+              "truncated": false,
+              "target": 4.34276541888169,
+              "advantage": 2.6920884540277807,
+              "behavior_prob": 0.5242208164108422,
+              "target_action_prob": 0.6115450924084953,
+              "rho": 0.7410138922966097,
+              "trace": 0.7410138922966097
+            },
+            {
+              "episode": 0,
+              "position": 255,
+              "version": 3,
+              "terminated": false,
+              "truncated": true,
+              "target": 2.8345512848056718,
+              "advantage": 0.8413525659094989,
+              "behavior_prob": 0.5968375979315812,
+              "target_action_prob": 0.6856531841406939,
+              "rho": 1.0,
+              "trace": 1.0
+            },
+            {
+              "episode": 31,
+              "position": 0,
+              "version": 8,
+              "terminated": false,
+              "truncated": false,
+              "target": 12.234919865221316,
+              "advantage": 10.310563182290986,
+              "behavior_prob": 0.6713596299585352,
+              "target_action_prob": 0.6713596299585352,
+              "rho": 1.0,
+              "trace": 1.0
+            },
+            {
+              "episode": 31,
+              "position": 255,
+              "version": 8,
+              "terminated": false,
+              "truncated": true,
+              "target": 1.6920928841248837,
+              "advantage": -0.3095502522208018,
+              "behavior_prob": 0.3126168113774583,
+              "target_action_prob": 0.6873831886225417,
+              "rho": 1.0,
+              "trace": 1.0
+            },
+            {
+              "episode": 63,
+              "position": 0,
+              "version": 5,
+              "terminated": false,
+              "truncated": false,
+              "target": 5.151070359180777,
+              "advantage": 3.2267136762504496,
+              "behavior_prob": 0.35613072893226955,
+              "target_action_prob": 0.6713596299585352,
+              "rho": 0.9228082368145408,
+              "trace": 0.9228082368145408
+            },
+            {
+              "episode": 63,
+              "position": 255,
+              "version": 5,
+              "terminated": false,
+              "truncated": true,
+              "target": 1.685043230137144,
+              "advantage": -0.2061062351588243,
+              "behavior_prob": 0.5899620000406955,
+              "target_action_prob": 0.6643475772134175,
+              "rho": 1.0,
+              "trace": 1.0
+            }
+          ]
+        },
+        "loss_max_abs_err_vs_direct": 0.0,
+        "loss_max_abs_err_vs_stock": 0.0,
+        "gradient_max_abs_err_vs_direct": 0.0,
+        "gradient_max_abs_err_vs_stock": 0.0,
+        "momentum_max_abs_err_vs_direct": 0.0,
+        "momentum_max_abs_err_vs_stock": 0.0,
+        "theta_max_abs_err_vs_direct": 0.0,
+        "theta_max_abs_err_vs_stock": 0.0,
+        "chunk_invariance": {
+          "1": {
+            "gradient_max_abs_vs_default": 0.0,
+            "theta_max_abs_vs_default": 0.0
+          },
+          "7": {
+            "gradient_max_abs_vs_default": 0.0,
+            "theta_max_abs_vs_default": 0.0
+          },
+          "64": {
+            "gradient_max_abs_vs_default": 0.0,
+            "theta_max_abs_vs_default": 0.0
+          },
+          "256": {
+            "gradient_max_abs_vs_default": 0.0,
+            "theta_max_abs_vs_default": 0.0
+          }
+        },
+        "fd_gradient_max_abs_err": 1.0651763915348056e-09,
+        "fd_gradient_max_rel_err": 1.1768306980176413e-08,
+        "fd_epsilon": 1e-06,
+        "fd_gradient": [
+          0.39701046361528824,
+          -0.6750898702279073,
+          -0.801677684236779,
+          0.048909297944987884,
+          0.07443384753003102,
+          -3.455133258611909,
+          -3.965964548768852
+        ],
+        "engine_gradient": [
+          0.3970104627836229,
+          -0.6750898703814034,
+          -0.8016776842051194,
+          0.04890929736940826,
+          0.07443384710168582,
+          -3.4551332575467324,
+          -3.9659645495052227
+        ],
+        "spot_recompute_timing": {
+          "calls": 3,
+          "positions": [
+            0,
+            128,
+            255
+          ],
+          "seconds": [
+            0.00029466813430190086,
+            0.00028858520090579987,
+            0.00029641808941960335
+          ],
+          "median_seconds": 0.00029466813430190086,
+          "scope": "each spot_check runs the full chunked replay/reverse recompute"
+        }
+      },
+      "coverage": {
+        "lag_versions_present": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "all_lags_0_to_8_present": true,
+        "lag8_episode_count": 7,
+        "all_counts_equal_length": true,
+        "all_losses_finite": true,
+        "ending_counts": {
+          "terminated": 32,
+          "truncated": 32
+        },
+        "both_endings_present": true,
+        "dropping_lag8_changes_gradient_max_abs": 0.3039324783423809,
+        "lag8_is_used": true
+      },
+      "memory": {
+        "stream_peak_bytes": 68232,
+        "direct_peak_bytes": 2834792,
+        "stock_peak_bytes": 1149560,
+        "input_peak_bytes": 2779512,
+        "input_retained_deep_bytes": 3556010,
+        "output_stream_deep_bytes": 43833,
+        "output_direct_deep_bytes": 43833,
+        "stream_traced_current_bytes": 41768,
+        "direct_traced_current_bytes": 45344,
+        "rss_maxrss_kb": {
+          "input": 34376,
+          "stream": 21664,
+          "direct": 31196,
+          "stock": 30920
+        },
+        "staging_stream_lt_direct": true,
+        "staging_reduction_ratio_direct_over_stream": 41.5463712041271
+      },
+      "timing": {
+        "stream_chunked": {
+          "wall_rounds": [
+            0.020654979860410094,
+            0.02035281085409224,
+            0.020292476983740926,
+            0.020377018954604864,
+            0.01987801701761782
+          ],
+          "wall_median": 0.02035281085409224,
+          "cpu_rounds": [
+            0.020653874999999988,
+            0.020352833000000015,
+            0.020292540999999997,
+            0.02037708399999999,
+            0.019878749999999945
+          ],
+          "cpu_median": 0.020352833000000015
+        },
+        "direct_retention": {
+          "wall_rounds": [
+            0.01771646412089467,
+            0.017448421102017164,
+            0.017460796050727367,
+            0.017795589985325933,
+            0.017429837025702
+          ],
+          "wall_median": 0.017460796050727367,
+          "cpu_rounds": [
+            0.017716041000000016,
+            0.01744854200000001,
+            0.017460916999999965,
+            0.01779591700000005,
+            0.017430000000000057
+          ],
+          "cpu_median": 0.017460916999999965
+        },
+        "stock_learner": {
+          "wall_rounds": [
+            0.02356999390758574,
+            0.023430868983268738,
+            0.023544076830148697,
+            0.023315491853281856,
+            0.023420493118464947
+          ],
+          "wall_median": 0.023430868983268738,
+          "cpu_rounds": [
+            0.02356979199999998,
+            0.02343083400000001,
+            0.023544125000000027,
+            0.023315415999999978,
+            0.023420500000000066
+          ],
+          "cpu_median": 0.02343083400000001
+        },
+        "numeric_gradient_reference": {
+          "wall_rounds": [
+            0.10861100605688989,
+            0.10917025897651911,
+            0.10921305092051625,
+            0.10794291901402175,
+            0.10588861699216068
+          ],
+          "wall_median": 0.10861100605688989,
+          "cpu_rounds": [
+            0.10861062499999996,
+            0.10916983299999994,
+            0.10921270800000005,
+            0.10794275000000009,
+            0.10588341599999995
+          ],
+          "cpu_median": 0.10861062499999996
+        },
+        "numeric_replays_per_round": 960,
+        "median_wall_ratio_numeric_over_stream": 5.336413080017005,
+        "stream_median_le_numeric_median": true
+      },
+      "gates": {
+        "target_abs_le_1e-10": true,
+        "gradient_abs_le_1e-8": true,
+        "parameter_abs_le_1e-8": true,
+        "memory_staging_stream_lt_direct": true,
+        "time_stream_median_le_numeric": true,
+        "coverage_complete": true
+      }
+    },
+    "4096": {
+      "meta": {
+        "seed": 31,
+        "episodes": 64,
+        "length": 4096,
+        "lag_max": 8,
+        "lag_counts": {
+          "0": 8,
+          "1": 7,
+          "2": 7,
+          "3": 7,
+          "4": 7,
+          "5": 7,
+          "6": 7,
+          "7": 7,
+          "8": 7
+        },
+        "ending_counts": {
+          "terminated": 32,
+          "truncated": 32
+        },
+        "current_version": 8,
+        "total_steps": 262144,
+        "lags": [
+          1,
+          7,
+          8,
+          0,
+          1,
+          4,
+          7,
+          8,
+          6,
+          4,
+          5,
+          3,
+          3,
+          0,
+          5,
+          1,
+          0,
+          4,
+          3,
+          2,
+          0,
+          3,
+          4,
+          2,
+          4,
+          4,
+          7,
+          6,
+          2,
+          7,
+          6,
+          8,
+          3,
+          0,
+          8,
+          8,
+          0,
+          3,
+          2,
+          5,
+          5,
+          3,
+          5,
+          5,
+          8,
+          1,
+          7,
+          6,
+          0,
+          5,
+          0,
+          6,
+          1,
+          2,
+          7,
+          8,
+          1,
+          2,
+          6,
+          2,
+          6,
+          4,
+          7,
+          1
+        ],
+        "endings": [
+          "terminated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "terminated",
+          "terminated",
+          "truncated",
+          "terminated",
+          "truncated",
+          "truncated"
+        ]
+      },
+      "numeric": {
+        "target_exhaustive": {
+          "target_max_abs_err": 0.0,
+          "advantage_max_abs_err": 0.0,
+          "exhaustive_episodes_checked": 6
+        },
+        "spot_check": {
+          "positions_per_episode": [
+            0,
+            37,
+            128,
+            255
+          ],
+          "checks": 256,
+          "target_max_abs_err": 0.0,
+          "advantage_max_abs_err": 0.0,
+          "behavior_prob_max_abs_err": 0.0,
+          "target_logp_max_abs_err": 0.0,
+          "samples": [
+            {
+              "episode": 0,
+              "position": 0,
+              "version": 7,
+              "terminated": false,
+              "truncated": false,
+              "target": 9.350406740517034,
+              "advantage": 7.699729775663124,
+              "behavior_prob": 0.5865549611506026,
+              "target_action_prob": 0.6115450924084953,
+              "rho": 1.0,
+              "trace": 1.0
+            },
+            {
+              "episode": 31,
+              "position": 0,
+              "version": 0,
+              "terminated": false,
+              "truncated": false,
+              "target": 2.392729095153346,
+              "advantage": 0.7420521302994366,
+              "behavior_prob": 0.55563912404952,
+              "target_action_prob": 0.6115450924084953,
+              "rho": 0.6991136706868838,
+              "trace": 0.6991136706868838
+            },
+            {
+              "episode": 63,
+              "position": 0,
+              "version": 7,
+              "terminated": false,
+              "truncated": false,
+              "target": 7.294376995965858,
+              "advantage": 5.37002031303553,
+              "behavior_prob": 0.33563875295347223,
+              "target_action_prob": 0.6713596299585352,
+              "rho": 0.9791490617503946,
+              "trace": 0.9791490617503946
+            }
+          ]
+        },
+        "loss_max_abs_err_vs_direct": 0.0,
+        "loss_max_abs_err_vs_stock": 0.0,
+        "gradient_max_abs_err_vs_direct": 0.0,
+        "gradient_max_abs_err_vs_stock": 0.0,
+        "momentum_max_abs_err_vs_direct": 0.0,
+        "momentum_max_abs_err_vs_stock": 0.0,
+        "theta_max_abs_err_vs_direct": 0.0,
+        "theta_max_abs_err_vs_stock": 0.0,
+        "chunk_invariance": {
+          "1": {
+            "gradient_max_abs_vs_default": 0.0,
+            "theta_max_abs_vs_default": 0.0
+          },
+          "7": {
+            "gradient_max_abs_vs_default": 0.0,
+            "theta_max_abs_vs_default": 0.0
+          },
+          "64": {
+            "gradient_max_abs_vs_default": 0.0,
+            "theta_max_abs_vs_default": 0.0
+          },
+          "1024": {
+            "gradient_max_abs_vs_default": 0.0,
+            "theta_max_abs_vs_default": 0.0
+          }
+        },
+        "fd_gradient_max_abs_err": 1.6677254577324163e-09,
+        "fd_gradient_max_rel_err": 1.8227181044329165e-08,
+        "fd_epsilon": 1e-06,
+        "fd_gradient": [
+          0.4486434033168507,
+          -0.7581802385914216,
+          -0.8922197469729554,
+          0.04929511554507826,
+          0.0751388125053154,
+          -3.8390783725361644,
+          -4.4044702303125405
+        ],
+        "engine_gradient": [
+          0.44864340164912525,
+          -0.7581802389125534,
+          -0.8922197472417459,
+          0.04929511477569572,
+          0.07513881387488416,
+          -3.8390783719224424,
+          -4.404470229428171
+        ],
+        "spot_recompute_timing": {
+          "calls": 3,
+          "positions": [
+            0,
+            2048,
+            4095
+          ],
+          "seconds": [
+            0.004857190884649754,
+            0.004881899105384946,
+            0.004863190930336714
+          ],
+          "median_seconds": 0.004863190930336714,
+          "scope": "each spot_check runs the full chunked replay/reverse recompute"
+        }
+      },
+      "coverage": {
+        "lag_versions_present": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "all_lags_0_to_8_present": true,
+        "lag8_episode_count": 7,
+        "all_counts_equal_length": true,
+        "all_losses_finite": true,
+        "ending_counts": {
+          "terminated": 32,
+          "truncated": 32
+        },
+        "both_endings_present": true,
+        "dropping_lag8_changes_gradient_max_abs": 0.34546362404180897,
+        "lag8_is_used": true
+      },
+      "memory": {
+        "stream_peak_bytes": 225368,
+        "direct_peak_bytes": 44272256,
+        "stock_peak_bytes": 17896272,
+        "input_peak_bytes": 44129456,
+        "input_retained_deep_bytes": 56640170,
+        "output_stream_deep_bytes": 45597,
+        "output_direct_deep_bytes": 45597,
+        "stream_traced_current_bytes": 44824,
+        "direct_traced_current_bytes": 49208,
+        "rss_maxrss_kb": {
+          "input": 312064,
+          "stream": 130272,
+          "direct": 251476,
+          "stock": 247104
+        },
+        "staging_stream_lt_direct": true,
+        "staging_reduction_ratio_direct_over_stream": 196.44428667778922
+      },
+      "timing": {
+        "stream_chunked": {
+          "wall_rounds": [
+            0.3214720799587667,
+            0.31744235008955,
+            0.31554392306134105,
+            0.3150742119178176,
+            0.3163366348017007
+          ],
+          "wall_median": 0.3163366348017007,
+          "cpu_rounds": [
+            0.3214702489999999,
+            0.31743479100000016,
+            0.3155438740000003,
+            0.31507391500000015,
+            0.31633083200000023
+          ],
+          "cpu_median": 0.31633083200000023
+        },
+        "direct_retention": {
+          "wall_rounds": [
+            0.2788361820857972,
+            0.2783049289137125,
+            0.27894980809651315,
+            0.2857685941271484,
+            0.2845189208164811
+          ],
+          "wall_median": 0.27894980809651315,
+          "cpu_rounds": [
+            0.27883483200000114,
+            0.2783055819999998,
+            0.2789442080000004,
+            0.28576912399999976,
+            0.28451966599999956
+          ],
+          "cpu_median": 0.2789442080000004
+        },
+        "stock_learner": {
+          "wall_rounds": [
+            0.3684131680056453,
+            0.36820487515069544,
+            0.37163931084796786,
+            0.36837663501501083,
+            0.3679941059090197
+          ],
+          "wall_median": 0.36837663501501083,
+          "cpu_rounds": [
+            0.36841174899999984,
+            0.36820512300000097,
+            0.37163308200000067,
+            0.3683766229999996,
+            0.36799437399999846
+          ],
+          "cpu_median": 0.3683766229999996
+        },
+        "numeric_gradient_reference": {
+          "wall_rounds": [
+            1.7448017122223973,
+            1.7423764909617603,
+            1.7440629170741886,
+            1.7604131661355495,
+            1.7671854919753969
+          ],
+          "wall_median": 1.7448017122223973,
+          "cpu_rounds": [
+            1.744781327,
+            1.7423588669999983,
+            1.7440500350000008,
+            1.758640492999998,
+            1.7671797009999999
+          ],
+          "cpu_median": 1.744781327
+        },
+        "numeric_replays_per_round": 960,
+        "median_wall_ratio_numeric_over_stream": 5.515648585299475,
+        "stream_median_le_numeric_median": true
+      },
+      "gates": {
+        "target_abs_le_1e-10": true,
+        "gradient_abs_le_1e-8": true,
+        "parameter_abs_le_1e-8": true,
+        "memory_staging_stream_lt_direct": true,
+        "time_stream_median_le_numeric": true,
+        "coverage_complete": true
+      }
+    }
+  },
+  "recovery": {
+    "bad_input_error": "future behavior version",
+    "bad_input_raised_valueerror": true,
+    "state_identity_and_values_unchanged_after_abort": true,
+    "empty_batch_raised": true,
+    "state_unchanged_after_empty_abort": true,
+    "next_good_update_succeeded": true,
+    "next_good_matches_fresh_functional_update": true,
+    "next_good_theta_max_abs_vs_stock": 0.0,
+    "next_good_momentum_max_abs_vs_stock": 0.0,
+    "no_partial_momentum": true,
+    "gates": {
+      "recovery": true
+    }
+  },
+  "all_pass": true
+}
